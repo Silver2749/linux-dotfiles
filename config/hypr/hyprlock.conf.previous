@@ -1,0 +1,187 @@
+source = ~/.local/state/theme/hyprlock.conf
+
+$font = Fira Sans
+$status = ~/.config/hypr/scripts/lock-status.sh
+
+general {
+    hide_cursor = true
+    ignore_empty_input = true
+}
+
+animations {
+    enabled = true
+    bezier = ease, 0.25, 0.1, 0.25, 1
+    animation = fadeIn, 1, 6, ease
+    animation = fadeOut, 1, 6, ease
+    animation = inputFieldColors, 1, 4, ease
+}
+
+background {
+    path = $wallpaper
+    color = $background
+    blur_passes = 3
+    blur_size = 8
+    brightness = 0.58
+    contrast = 1.05
+    vibrancy = 0.12
+    noise = 0.015
+}
+
+# Top status pill: hostname / lock state
+label {
+    text = $USER  ·  SESSION LOCKED
+    font_family = $font Medium
+    font_size = 14
+    color = $subtext
+    shadow_passes = 2
+    shadow_size = 3
+    shadow_color = rgba(00000066)
+    position = 0, 42
+    halign = center
+    valign = top
+}
+
+# LEFT COLUMN — date and oversized clock
+label {
+    text = cmd[update:60000] date +"%A, %-d %B"
+    font_family = $font Medium
+    font_size = 22
+    color = $subtext
+    shadow_passes = 2
+    shadow_size = 4
+    shadow_color = rgba(00000066)
+    position = -470, -265
+    halign = center
+    valign = center
+}
+
+label {
+    text = cmd[update:1000] date +"%-I:%M"
+    font_family = $font Light
+    font_size = 170
+    color = $text
+    shadow_passes = 2
+    shadow_size = 7
+    shadow_color = rgba(00000088)
+    position = -470, -105
+    halign = center
+    valign = center
+}
+
+label {
+    text = cmd[update:2000] $status music
+    font_family = $font
+    font_size = 14
+    color = $subtext
+    shadow_passes = 2
+    shadow_size = 3
+    shadow_color = rgba(00000066)
+    position = -470, 70
+    halign = center
+    valign = center
+}
+
+# RIGHT COLUMN — circular user badge
+shape {
+    size = 116, 116
+    rounding = -1
+    border_size = 2
+    border_color = $accent_soft
+    color = $glass
+    shadow_passes = 2
+    shadow_size = 8
+    shadow_color = rgba(00000066)
+    position = 420, -210
+    halign = center
+    valign = center
+}
+
+label {
+    text = $USER
+    font_family = $font SemiBold
+    font_size = 18
+    color = $text
+    position = 420, -210
+    halign = center
+    valign = center
+}
+
+label {
+    text = Hi, $USER
+    font_family = $font Medium
+    font_size = 21
+    color = $text
+    shadow_passes = 2
+    shadow_size = 4
+    shadow_color = rgba(00000066)
+    position = 420, -95
+    halign = center
+    valign = center
+}
+
+input-field {
+    size = 360, 56
+    rounding = -1
+    outline_thickness = 2
+    outer_color = $accent_soft
+    inner_color = $glass
+    font_color = $text
+    font_family = $font
+    check_color = $accent
+    fail_color = $error
+    capslock_color = $error
+    dots_size = 0.22
+    dots_spacing = 0.45
+    dots_center = true
+    fade_on_empty = false
+    placeholder_text = Enter password
+    fail_text = $FAIL  ($ATTEMPTS)
+    shadow_passes = 2
+    shadow_size = 7
+    shadow_color = rgba(00000066)
+    position = 420, 35
+    halign = center
+    valign = center
+}
+
+label {
+    text = cmd[update:1000] echo "Use your fingerprint or enter your password"
+    font_family = $font
+    font_size = 13
+    color = $subtext
+    shadow_passes = 2
+    shadow_size = 3
+    shadow_color = rgba(00000066)
+    position = 420, 105
+    halign = center
+    valign = center
+}
+
+# System indicators along the lower edge
+label {
+    text = cmd[update:30000] $status battery
+    font_family = $font
+    font_size = 13
+    color = $subtext
+    shadow_passes = 2
+    shadow_size = 3
+    shadow_color = rgba(00000066)
+    position = -40, 34
+    halign = right
+    valign = bottom
+}
+
+auth {
+    pam {
+        enabled = true
+    }
+
+    # Keep this block only if your installed Hyprlock build supports
+    # its native fingerprint provider. BioPass itself is loaded through PAM.
+    fingerprint {
+        enabled = true
+        ready_message = Scan fingerprint to unlock
+        present_message = Scanning...
+        retry_delay = 250
+    }
+}

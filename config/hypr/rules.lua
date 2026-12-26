@@ -10,10 +10,20 @@ hl.window_rule({
 
 hl.window_rule({ match = { class = "thunar", title = "File Operation Progress" }, float = true, center = true })
 hl.window_rule({ match = { class = "thunar", title = ".*Rename.*" }, float = true, center = true })
-hl.window_rule({ match = { class = "^(xdg-desktop-portal-gtk|zenity)$" }, float = true, center = true, size = "960 640" })
+hl.window_rule({
+	match = { class = "^(xdg-desktop-portal-gtk|zenity)$" },
+	float = true,
+	center = true,
+	size = "960 640",
+})
 hl.window_rule({ match = { class = "blueman-manager" }, float = true })
 hl.window_rule({ match = { class = "steam" }, float = true })
-hl.window_rule({ match = { class = "^org.quickshell$", title = "^Settings$" }, float = true, center = true, size = "1040 720" })
+hl.window_rule({
+	match = { class = "^org.quickshell$", title = "^Settings$" },
+	float = true,
+	center = true,
+	size = "1040 720",
+})
 
 hl.layer_rule({ match = { namespace = "^quickshell.*$" }, blur = true, ignore_alpha = 0.25, no_anim = true })
 hl.layer_rule({ match = { namespace = "^quickshell-desktop$" }, blur = false })
@@ -25,6 +35,14 @@ hl.window_rule({
 	size = "monitor_w*0.7 monitor_h*0.45",
 	move = "monitor_w*0.15 50",
 	workspace = "special:dropterm silent",
+})
+hl.window_rule({
+	match = { class = "^drift-widget$" },
+	float = true,
+	pin = true,
+	size = "440 650",
+	move = "30 100",
+	border_size = 0,
 })
 
 local ok, theme = pcall(dofile, os.getenv("HOME") .. "/.local/state/theme/hyprland.lua")
@@ -42,6 +60,12 @@ hl.window_rule({ match = { workspace = "s[true]", focus = true }, border_color =
 hl.window_rule({ match = { workspace = "s[true]", focus = false }, border_color = special_inactive })
 
 hl.window_rule({ match = { fullscreen = true }, no_glow = true, no_wobble = true })
-hl.window_rule({ match = { class = "^(steam_app_\\d+|gamescope|.*\\.exe)$" }, no_glow = true, no_wobble = true, no_blur = true, no_shadow = true })
+hl.window_rule({
+	match = { class = "^(steam_app_\\d+|gamescope|.*\\.exe)$" },
+	no_glow = true,
+	no_wobble = true,
+	no_blur = true,
+	no_shadow = true,
+})
 
 pcall(dofile, os.getenv("HOME") .. "/.local/state/pikadots/window-rules.lua")
