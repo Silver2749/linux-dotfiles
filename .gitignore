@@ -1,4 +1,7 @@
 *.bak
+*.bak-*
 config/hypr/wallpaper.conf
+config/quickshell/backups/
+config/quickshell/hyde/
 .vscode/settings.json
 __pycache__/

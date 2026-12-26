@@ -83,7 +83,7 @@ Needs Arch Linux or a derivative, or Fedora 43 or newer, and a login manager wit
 On Fedora, Hyprland, Quickshell and a few tools come from COPR repositories ([`copr.txt`](copr.txt)).
 
 ```sh
-git clone https://github.com/rameezrajapathan/dotfiles.git ~/dotfiles
+git clone https://github.com/Silver2749/linux-dotfiles.git ~/dotfiles
 ~/dotfiles/install.sh
 ```
 
@@ -98,6 +98,16 @@ Log out, choose **Hyprland**, then:
 
 Existing configs are backed up first; `pikadots uninstall` restores them. Super + ? shows every
 shortcut.
+
+### Restoring my extras
+
+After `install.sh`, restore the saved desktop settings: `pikadots import ~/dotfiles/config/pikadots/settings.json`.
+Other personal configs kept here:
+
+- `config/niri/` → `~/.config/niri/`
+- `config/micro/settings.json` → `~/.config/micro/settings.json`
+- `config/shell/bashrc.extra` → lines to append to `~/.bashrc` (cargo, opencode, spicetify, zoxide)
+- Neovim config: [Silver2749/neowim-config](https://github.com/Silver2749/neowim-config)
 
 ## Docs
 

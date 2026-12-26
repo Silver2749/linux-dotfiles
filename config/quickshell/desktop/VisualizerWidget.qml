@@ -30,13 +30,13 @@ DesktopWidgetContent {
         spacing: 0
         Label {
             Layout.fillWidth: true
-            text: Media.active?.trackTitle || Media.active?.identity || ""
+            //text: Media.active?.trackTitle || Media.active?.identity || ""
             font.weight: Font.Bold
             elide: Text.ElideRight
         }
         Label {
             Layout.fillWidth: true
-            text: Media.active?.trackArtist ?? ""
+            //text: Media.active?.trackArtist ?? ""
             color: Theme.subtext
             font.pixelSize: Theme.fontSize - 1
             elide: Text.ElideRight

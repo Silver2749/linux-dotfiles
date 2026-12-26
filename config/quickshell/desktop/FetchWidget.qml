@@ -20,7 +20,7 @@ DesktopWidgetContent {
     readonly property int fitRows: Math.max(1, Math.floor((height - (wide ? 70 : 150)) / (Theme.fontSize + 9)))
 
     SysStatsWatch {
-        active: root.live && root.visible
+       active: root.live && root.visible
     }
 
     Component.onCompleted: SysStats.loadFacts()

@@ -68,6 +68,7 @@ Item {
     }
 
     GlassSurface {
+        visible: false 
         anchors.fill: parent
         tracking: root.dragging || root.resizing
         tint: Qt.alpha(Theme.base, root.glass.tint)

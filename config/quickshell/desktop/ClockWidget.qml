@@ -1,3 +1,5 @@
+
+
 import Quickshell
 import QtQuick
 import QtQuick.Layouts
@@ -7,12 +9,20 @@ import qs.widgets
 DesktopWidgetContent {
     id: root
 
+    property string clockStyle: "cyberpunk"
+
     readonly property bool clock24: TimeDate.use24h
     readonly property var zones: (Settings.datetime.worldClocks ?? []).slice(0, sizeClass === "large" ? 4 : 3)
 
+    readonly property string hourText: Qt.formatTime(clock.date, clock24 ? "HH" : "h")
+    readonly property string minuteText: Qt.formatTime(clock.date, "mm")
+    readonly property string timeText: Qt.formatTime(clock.date, clock24 ? "HH:mm" : "h:mm AP")
+    readonly property string dateText: Qt.formatDate(clock.date, "dddd d MMMM")
+    readonly property real scaleFactor: Math.max(0.65, Math.min(1.4, Math.min(width / 300, height / 180)))
+
     SystemClock {
         id: clock
-        precision: root.sizeClass === "medium" ? SystemClock.Minutes : SystemClock.Seconds
+        precision: SystemClock.Seconds
         enabled: root.live
     }
 
@@ -22,8 +32,10 @@ DesktopWidgetContent {
         property color tint: Theme.text
         property real angle: 0
         property real diameter: 160
+
         anchors.fill: parent
         rotation: angle
+
         Rectangle {
             x: (parent.width - width) / 2
             y: parent.height / 2 - height + thickness
@@ -37,25 +49,22 @@ DesktopWidgetContent {
 
     component Dial: Item {
         id: dial
+
         property real diameter: 160
         readonly property date now: clock.date
+
         width: diameter
         height: diameter
 
-        Rectangle {
-            anchors.fill: parent
-            radius: width / 2
-            color: Qt.alpha(Theme.surface, 0.35)
-            border.width: 1
-            border.color: Qt.alpha(Theme.text, 0.08)
-        }
-
+        
         Repeater {
             model: 12
+
             Item {
                 required property int index
                 anchors.fill: parent
                 rotation: index * 30
+
                 Rectangle {
                     x: (parent.width - width) / 2
                     y: dial.diameter * 0.06
@@ -73,12 +82,14 @@ DesktopWidgetContent {
             thickness: Math.max(4, dial.diameter * 0.035)
             angle: (dial.now.getHours() % 12) * 30 + dial.now.getMinutes() * 0.5
         }
+
         Hand {
             diameter: dial.diameter
             length: 0.38
             thickness: Math.max(3, dial.diameter * 0.025)
             angle: dial.now.getMinutes() * 6 + dial.now.getSeconds() * 0.1
         }
+
         Hand {
             diameter: dial.diameter
             length: 0.42
@@ -86,6 +97,7 @@ DesktopWidgetContent {
             tint: Theme.accent
             angle: dial.now.getSeconds() * 6
         }
+
         Rectangle {
             anchors.centerIn: parent
             width: Math.max(8, dial.diameter * 0.06)
@@ -95,43 +107,43 @@ DesktopWidgetContent {
         }
     }
 
+    // Small widget: retain the original analog clock.
     Dial {
         visible: root.sizeClass === "small"
         anchors.centerIn: parent
-        diameter: Math.min(root.width, root.height) - 28
+        diameter: Math.max(40, Math.min(root.width, root.height) - 28)
     }
 
+    // Medium widget.
     ColumnLayout {
         visible: root.sizeClass === "medium"
-        anchors { fill: parent; margins: 22 }
-        spacing: 0
+        anchors.fill: parent
+        anchors.margins: 22
+        spacing: 8
 
-        Label {
-            text: Qt.formatDate(clock.date, "dddd d MMMM")
-            color: Theme.accent
-            font.weight: Font.DemiBold
-        }
-        Text {
+        Item {
             Layout.fillWidth: true
-            text: Qt.formatTime(clock.date, root.clock24 ? "HH:mm" : "h:mm")
-            color: Theme.text
-            font.family: Theme.displayFont
-            font.pixelSize: 76
-            font.weight: Font.Light
-            fontSizeMode: Text.HorizontalFit
-            minimumPixelSize: 40
+            Layout.fillHeight: true
+
+            Loader {
+                anchors.centerIn: parent
+                sourceComponent: root.digitalStyle
+            }
         }
-        Item { Layout.fillHeight: true }
+
         RowLayout {
             visible: root.zones.length > 0
             Layout.fillWidth: true
             spacing: 16
+
             Repeater {
                 model: root.zones
+
                 ColumnLayout {
                     required property var modelData
                     Layout.fillWidth: true
                     spacing: 0
+
                     Label {
                         Layout.fillWidth: true
                         text: modelData.label || TimeDate.city(modelData.zone)
@@ -139,6 +151,7 @@ DesktopWidgetContent {
                         font.pixelSize: Theme.fontSize - 2
                         elide: Text.ElideRight
                     }
+
                     Label {
                         text: TimeDate.timeIn(modelData.zone, clock.date)
                         font.weight: Font.DemiBold
@@ -148,34 +161,207 @@ DesktopWidgetContent {
         }
     }
 
+    // Large widget.
     ColumnLayout {
         visible: root.sizeClass === "large"
-        anchors { fill: parent; margins: 24 }
+        anchors.fill: parent
+        anchors.margins: 24
         spacing: 12
 
-        Dial {
-            Layout.alignment: Qt.AlignHCenter
-            diameter: Math.min(parent.width, parent.height - 110)
+        Item {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+
+            Loader {
+                anchors.centerIn: parent
+                sourceComponent: root.digitalStyle
+            }
         }
-        Label {
-            Layout.alignment: Qt.AlignHCenter
-            text: Qt.formatTime(clock.date, root.clock24 ? "HH:mm" : "h:mm AP") + "  ·  " + Qt.formatDate(clock.date, "ddd d MMM")
-            font.pixelSize: Theme.fontSize + 3
-            font.weight: Font.DemiBold
-        }
+
         RowLayout {
             visible: root.zones.length > 0
             Layout.alignment: Qt.AlignHCenter
             spacing: 18
+
             Repeater {
                 model: root.zones
+
                 Label {
                     required property var modelData
-                    text: (modelData.label || TimeDate.city(modelData.zone)) + "  " + TimeDate.timeIn(modelData.zone, clock.date)
+                    text: (modelData.label || TimeDate.city(modelData.zone))
+                          + "  " + TimeDate.timeIn(modelData.zone, clock.date)
                     color: Theme.subtext
                     font.pixelSize: Theme.fontSize - 1
                 }
             }
         }
     }
+
+    // Select the requested digital style.
+    readonly property Component digitalStyle: {
+        switch (root.clockStyle) {
+        case "cyberpunk": return cyberpunkStyle
+        case "minimal": return minimalStyle
+        case "kanji": return kanjiStyle
+        case "neon": return neonStyle
+        default: return iosStyle
+        }
+    }
+
+    // iOS classic.
+    Component {
+        id: iosStyle
+
+        Column {
+            anchors.centerIn: parent
+            spacing: root.height * 0.005
+
+            Label {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: Qt.locale("en_US").name === ""
+                      ? root.dateText
+                      : root.dateText.charAt(0).toUpperCase() + root.dateText.slice(1)
+                color: Theme.accent
+                font.family: Theme.displayFont
+                font.pixelSize: Math.max(12, root.height * 0.075)
+                font.weight: Font.Medium
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: root.hourText + ":" + root.minuteText
+                color: Theme.accent
+                font.family: Theme.displayFont
+                font.pixelSize: Math.max(28, root.height * 0.28)
+                font.weight: Font.Black
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: 20
+            }
+        }
+    }
+
+    // Cyberpunk digital.
+    Component {
+        id: cyberpunkStyle
+
+        Column {
+            anchors.centerIn: parent
+            spacing: root.height * 0.008
+
+            Label {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "// SYS.TIME // "
+                      + Qt.formatDate(clock.date, "yyyy.MM.dd")
+                      + " //"
+                color: Theme.subtext
+                font.family: "DotMatrix Sans"
+                font.pixelSize: Math.max(10, root.height * 0.045)
+                font.weight: Font.Bold
+                font.letterSpacing: 1
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "[ " + root.hourText + ":" + root.minuteText + " ]"
+                color: Theme.accent
+                font.family: "Mono"
+                font.pixelSize: Math.max(28, root.height * 0.26)
+                font.weight: Font.Bold
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: 20
+            }
+        }
+    }
+
+    // Minimalist clean.
+    Component {
+        id: minimalStyle
+
+        Column {
+            anchors.centerIn: parent
+            spacing: root.height * 0.004
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: root.hourText + " : " + root.minuteText
+                color: Theme.text
+                font.family: Theme.displayFont
+                font.pixelSize: Math.max(28, root.height * 0.27)
+                font.weight: Font.ExtraLight
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: 20
+            }
+
+            Label {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: Qt.formatDate(clock.date, "d MMMM yyyy").toUpperCase()
+                color: Theme.accent
+                font.family: Theme.displayFont
+                font.pixelSize: Math.max(10, root.height * 0.04)
+                font.weight: Font.Light
+                font.letterSpacing: 1
+            }
+        }
+    }
+
+    // Kanji.
+    Component {
+        id: kanjiStyle
+
+        Column {
+            anchors.centerIn: parent
+            spacing: root.height * 0.006
+
+            Label {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "令和 • " + Qt.formatDate(clock.date, "M月d日 (ddd)")
+                color: Theme.subtext
+                font.pixelSize: Math.max(12, root.height * 0.06)
+                font.weight: Font.Bold
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: root.hourText + ":" + root.minuteText
+                color: Theme.accent
+                font.family: Theme.displayFont
+                font.pixelSize: Math.max(28, root.height * 0.28)
+                font.weight: Font.ExtraBold
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: 20
+            }
+        }
+    }
+
+    // Neon synthwave.
+    Component {
+        id: neonStyle
+
+        Column {
+            anchors.centerIn: parent
+            spacing: root.height * 0.006
+
+            Label {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "✦ " + Qt.formatDate(clock.date, "dddd").toUpperCase() + " ✦"
+                color: Theme.accent
+                font.family: Theme.displayFont
+                font.pixelSize: Math.max(11, root.height * 0.05)
+                font.weight: Font.Bold
+                font.letterSpacing: 2
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: root.hourText + ":" + root.minuteText
+                color: Theme.text
+                font.family: Theme.displayFont
+                font.pixelSize: Math.max(28, root.height * 0.29)
+                font.weight: Font.Black
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: 20
+            }
+        }
+    }
 }
+
