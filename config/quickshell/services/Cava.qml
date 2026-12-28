@@ -18,7 +18,10 @@ Singleton {
         for (let i = 0; i < count; i++) {
             const from = Math.floor(i * levels.length / count);
             const to = Math.max(from + 1, Math.floor((i + 1) * levels.length / count));
-            out.push(Math.max(...levels.slice(from, to)));
+            let peak = 0;
+            for (let j = from; j < to && j < levels.length; j++)
+                peak = Math.max(peak, levels[j]);
+            out.push(peak);
         }
         return out;
     }

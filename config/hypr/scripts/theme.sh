@@ -38,10 +38,11 @@ export THEME_MODE THEME_SCHEME
 palette=$(python3 -I ~/.config/hypr/scripts/theme-palette.py "$small")
 mode=$(jq -r .theme.mode <<<"$palette")
 scheme=$(jq -r .theme.scheme <<<"$palette")
+source=$(jq -r '.theme.source // 0' <<<"$palette")
 python3 -I ~/.config/hypr/scripts/glass.py lua "$mode" || true
 glass=$(python3 -I ~/.config/hypr/scripts/glass.py json "$mode" 2>/dev/null || echo '{}')
 palette=$(jq -c --argjson glass "$glass" --arg wallpaper "$img" '. + $glass + {wallpaper: $wallpaper}' <<<"$palette")
-matugen image "$small" --mode "$mode" --type "$scheme" --source-color-index 0 \
+matugen image "$small" --mode "$mode" --type "$scheme" --source-color-index "$source" \
 	--import-json-string "$palette" --quiet
 icon_theme=$("$(dirname "$0")/icons.sh" --name "$mode")
 printf '[main]\nicon-theme=%s\n' "$icon_theme" >>"$state/fuzzel.ini"
@@ -84,7 +85,7 @@ for dir in ~/.local/share/themes ~/.themes /usr/share/themes; do
 	mkdir -p "$own/gtk-3.0" "$own/gtk-4.0"
 	printf '[Desktop Entry]\nType=X-GNOME-Metatheme\nName=%s\n\n[X-GNOME-Metatheme]\nGtkTheme=%s\n' "$gtk_theme" "$gtk_theme" >"$own/index.theme"
 	for v in 3.0 4.0; do
-		printf '@import url("file://%s");\n@import url("file://%s");\n' "$dir/$gtk_base/gtk-$v/gtk.css" "$state/gtk.css" >"$own/gtk-$v/gtk.css"
+		printf '@import url("file://%s");\n@import url("file://%s");\n' "$dir/$gtk_base/gtk-$v/gtk.css" "$state/gtk-${v%.0}.css" >"$own/gtk-$v/gtk.css"
 	done
 	break
 done

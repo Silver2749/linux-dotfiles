@@ -64,6 +64,9 @@ def lch_to_hex(L, C, h):
         C *= 0.95
     return "#" + "".join(f"{round(min(1, max(0, from_linear(min(1, max(0, c))))) * 255):02x}" for c in rgb)
 
+HUE_BINS = 36
+
+
 def analyze(path):
     raw = subprocess.run(
         ["magick", path + "[0]", "-resize", f"{SIZE}x{SIZE}!", "-depth", "8", "rgb:-"],
@@ -71,29 +74,38 @@ def analyze(path):
         check=True,
     ).stdout
     lightness, chroma, saturation = [], [], []
-    sum_a = sum_b = 0.0
+    hue_bins = [0.0] * HUE_BINS
+    sum_a = sum_b = sum_w = 0.0
     for i in range(0, len(raw) - 2, 3):
         L, a, b = oklab(*(to_linear(c / 255) for c in raw[i : i + 3]))
+        C = math.hypot(a, b)
         lightness.append(L)
-        chroma.append(math.hypot(a, b))
-        saturation.append(chroma[-1] / max(L, 0.15))
-        sum_a += a
-        sum_b += b
+        chroma.append(C)
+        saturation.append(C / max(L, 0.15))
+        if C > 0.02:
+            w = C * C
+            h = math.atan2(b, a)
+            hue_bins[int(((h % (2 * math.pi)) / (2 * math.pi)) * HUE_BINS) % HUE_BINS] += w
+            sum_a += math.cos(h) * w
+            sum_b += math.sin(h) * w
+            sum_w += w
     n = len(lightness)
-    return {
+    total_c = sum(chroma)
+    stats = {
         "lightness": sum(lightness) / n,
-        "colorfulness": sum(saturation) / n,
+        "colorfulness": sum(s * c for s, c in zip(saturation, chroma)) / total_c if total_c > 0 else 0,
         "accent": sum(c > 0.08 for c in chroma) / n,
-        "hue": math.atan2(sum_b, sum_a),
-        "hue_strength": math.hypot(sum_a, sum_b) / n,
+        "hue": math.atan2(sum_b, sum_a) if sum_w > 0 else 0,
+        "hue_strength": math.hypot(sum_a, sum_b) / sum_w if sum_w > 0 else 0,
     }
+    return stats, hue_bins
 
 def hue_gap(a, b):
     return abs(math.atan2(math.sin(a - b), math.cos(a - b)))
 
-def wallpaper_colors(path, mode):
+def source_colors(path, mode):
     found = []
-    for index in range(6):
+    for index in range(8):
         result = subprocess.run(
             ["matugen", "image", path, "--type", "scheme-content", "--mode", mode,
              "--source-color-index", str(index), "--dry-run", "--json", "hex"],
@@ -105,12 +117,39 @@ def wallpaper_colors(path, mode):
             color = json.loads(result.stdout)["colors"]["primary"]["default"]["color"]
         except (ValueError, KeyError):
             break
-        if color not in found and (not found or hex_to_lch(color)[1] > 0.04):
-            found.append(color)
+        if all(color != c for _, c in found):
+            found.append((index, color))
     return found
 
-def multi_colors(path, mode):
-    found = wallpaper_colors(path, mode)
+def pick_source(candidates, hue_bins):
+    if not candidates:
+        return 0, ""
+    total = sum(hue_bins)
+    if total <= 0:
+        return candidates[0]
+    best = None
+    best_score = -1.0
+    for index, color in candidates:
+        L, C, h = hex_to_lch(color)
+        if C < 0.02:
+            continue
+        affinity = 0.0
+        for i, w in enumerate(hue_bins):
+            if w <= 0:
+                continue
+            bin_h = (i + 0.5) * (2 * math.pi / HUE_BINS)
+            d = hue_gap(h, bin_h)
+            affinity += w * math.exp(-((d / math.radians(22)) ** 2))
+        score = C * (0.15 + affinity / total)
+        if score > best_score:
+            best_score = score
+            best = (index, color)
+    if best is None:
+        return candidates[0]
+    return best
+
+def multi_colors(candidates):
+    found = [c for _, c in candidates if hex_to_lch(c)[1] > 0.03]
     if not found:
         return []
     L, C, h = hex_to_lch(found[0])
@@ -132,10 +171,10 @@ def shade(color):
     s = min(1, s * 1.1)
     return "#" + "".join(f"{round(c * 255):02x}" for c in colorsys.hls_to_rgb(h, l, s))
 
-def primary(path, scheme, mode):
+def primary(path, scheme, mode, source):
     result = subprocess.run(
         ["matugen", "image", path, "--type", scheme, "--mode", mode,
-         "--source-color-index", "0", "--dry-run", "--json", "hex"],
+         "--source-color-index", str(source), "--dry-run", "--json", "hex"],
         capture_output=True,
     )
     try:
@@ -144,7 +183,7 @@ def primary(path, scheme, mode):
         return ""
 
 def main():
-    stats = analyze(sys.argv[1])
+    stats, hue_bins = analyze(sys.argv[1])
     colorful = stats["colorfulness"]
 
     mode = "light" if stats["lightness"] > 0.6 else "dark"
@@ -160,15 +199,17 @@ def main():
         mode = os.environ["THEME_MODE"]
     if os.environ.get("THEME_SCHEME", "auto") != "auto":
         scheme = "scheme-" + os.environ["THEME_SCHEME"]
+    candidates = source_colors(sys.argv[1], mode)
+    source_index, _ = pick_source(candidates, hue_bins)
     multi = []
     if scheme == "scheme-multi":
         scheme = "scheme-content"
-        multi = multi_colors(sys.argv[1], mode)
+        multi = multi_colors(candidates)
 
     if multi:
         end = multi[0]
     else:
-        base = primary(sys.argv[1], scheme, mode)
+        base = primary(sys.argv[1], scheme, mode, source_index)
         end = shade(base) if base else ""
 
     strength = min(1.15, max(0.15, (colorful - 0.01) / 0.13))
@@ -183,7 +224,7 @@ def main():
 
     json.dump(
         {
-            "theme": {"mode": mode, "scheme": scheme, **{k: round(v, 4) for k, v in stats.items()}},
+            "theme": {"mode": mode, "scheme": scheme, "source": source_index, **{k: round(v, 4) for k, v in stats.items()}},
             "ansi": ansi,
             "multi": {"accent2": multi[0] if multi else "", "accent3": multi[1] if multi else "", "end": end.lstrip("#")},
         },
