@@ -136,7 +136,7 @@ OverlayWindow {
     function focusActive() {
         if (!root.open)
             return;
-        if (root.trie && root.mode === "apps") {
+        if (root.trie) {
             if (trieLoader.item)
                 trieLoader.item.focusInput();
         } else {
@@ -318,7 +318,7 @@ OverlayWindow {
         active: root.trie && root.visible
         sourceComponent: trieComponent
 
-        onLoaded: if (root.open && root.trieApps)
+        onLoaded: if (root.open && root.trie)
             Qt.callLater(root.focusActive)
     }
 
@@ -330,6 +330,7 @@ OverlayWindow {
             hostText: root.inputText
             opened: root.open
             appsActive: root.mode === "apps"
+            host: root
 
             onTextEdited: text => {
                 if (root.inputText !== text)
@@ -347,7 +348,7 @@ OverlayWindow {
         id: floatCard
         readonly property real t: root.shown
         readonly property bool morph: root.activeStyle === "dock"
-        visible: root.activeStyle !== "bar" && !root.fullscreen && !root.trieApps && t > 0
+        visible: root.activeStyle !== "bar" && !root.fullscreen && !root.trie && t > 0
         x: root.floatFrom.x + (root.floatTarget.x - root.floatFrom.x) * t
         y: root.floatFrom.y + (root.floatTarget.y - root.floatFrom.y) * t
         width: root.floatFrom.width + (root.floatTarget.width - root.floatFrom.width) * t
@@ -394,7 +395,7 @@ OverlayWindow {
         id: body
         parent: root.activeStyle === "bar" ? barSlot : root.fullscreen ? fsSlot : floatSlot
         anchors.fill: parent
-        visible: !root.trieApps
+        visible: !root.trie
 
         ColumnLayout {
             anchors.fill: parent
@@ -439,7 +440,7 @@ OverlayWindow {
                         selectedTextColor: Theme.accentText
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSize + 4
-                        focus: root.open && !(root.trie && root.mode === "apps")
+                        focus: root.open && !root.trie
                         onTextChanged: {
                             if (root.inputText !== text)
                                 root.inputText = text;

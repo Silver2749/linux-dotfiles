@@ -31,6 +31,7 @@ Item {
     property string hostText: ""
     property bool opened: false
     property bool appsActive: true
+    property var host: null
 
     signal textEdited(string text)
     signal closeRequested()
@@ -115,7 +116,7 @@ Item {
     }
 
     function focusInput() {
-        if (!root.appsActive || !root.opened)
+        if (!root.opened)
             return;
         if (field.text !== root.hostText) {
             field.text = root.hostText;
@@ -176,8 +177,7 @@ Item {
                 goOut.stop();
                 comeIn_.restart();
             }
-            if (root.appsActive)
-                Qt.callLater(root.focusInput);
+            Qt.callLater(root.focusInput);
         } else {
             if (root.waiting) {
                 root.waiting = false;
@@ -263,8 +263,7 @@ Item {
         root.applyQuery();
         rebuild();
         if (root.opened) {
-            if (root.appsActive)
-                field.forceActiveFocus();
+            field.forceActiveFocus();
             startAnyway.restart();
         }
     }
@@ -274,6 +273,10 @@ Item {
     function key(event) {
         if (launching) {
             event.accepted = true;
+            return;
+        }
+        if (!appsActive) {
+            modeView.key(event);
             return;
         }
         if (event.key === Qt.Key_Escape) {
@@ -606,7 +609,7 @@ Item {
         width: 1
         height: 1
         opacity: 0
-        focus: root.appsActive && root.opened
+        focus: root.opened
 
         onTextChanged: {
             root.query = text;
@@ -628,8 +631,11 @@ Item {
         anchors.fill: parent
         onClicked: root.closeRequested()
         onWheel: wheel => {
+            const by = wheel.angleDelta.y > 0 ? -1 : 1;
             if (root.appsActive)
-                root.moveSel(wheel.angleDelta.y > 0 ? -1 : 1);
+                root.moveSel(by);
+            else
+                modeView.move(by);
         }
     }
 
@@ -820,6 +826,14 @@ Item {
                 }
             }
         }
+    }
+
+    TrieModes {
+        id: modeView
+        anchors.fill: parent
+        scene: root
+        visible: !root.appsActive
+        opacity: root.shown
     }
 
     // The keys.
