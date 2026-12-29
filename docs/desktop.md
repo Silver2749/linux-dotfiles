@@ -307,12 +307,20 @@ loads after its own rules. Edit `monitors.lua` only to change those defaults.
 
 ![Launcher](screenshots/launcher-v4.webp)
 
-Apps, most used first. Five styles, set in Settings > Launcher (or `qs ipc call launcher style
-bar|dock|center|fullscreen|spotlight`). `qs ipc call launcher toggleStyle <style>` opens it once in
-another style without changing the setting, `launcher open <text>` opens it with a search typed in,
-and `launcher forget` clears the most-used order:
+Apps, most used first. Six styles, set in Settings > Launcher (or `qs ipc call launcher style
+bar|dock|center|fullscreen|spotlight|trie`). `qs ipc call launcher toggleStyle <style>` opens it once
+in another style without changing the setting, `launcher open <text>` opens it with a search typed
+in, and `launcher forget` clears the most-used order:
 
-- **Attached to bar** (default): grows out of the bar.
+- **Trie tree** (default): the full-window trie launcher from Umbriel/Noctalia (`dhr-launcher`). Apps
+  grow as branches out of a seed at the left edge; typing walks the tree letter by letter, the most
+  used branches thickest, and typing off the tree grafts the nearest matches on in dashes. Type to
+  walk; ↑/↓ (PgUp/PgDn) choose; Tab/→ goes on to the fork; ← goes back a fork; Shift+Tab cycles an
+  app's actions; Enter opens; Esc clears the query or closes; the wheel chooses; click the seed to
+  clear, a knot to go back, or the darkened desktop to close. The typed modes below still work: start
+  with `=`, `>`, `:`, `~`, `+` or `?` and they open as a card over the scene (Esc clears back to the
+  tree).
+- **Attached to bar**: grows out of the bar.
 - **Attached to dock**: the dock comes in first, then the launcher grows out of it. It opens
   centered when the dock is off or a fullscreen window hides it.
 - **Centered**: a card in the middle of the screen.

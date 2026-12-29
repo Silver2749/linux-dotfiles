@@ -10,11 +10,14 @@ OverlayWindow {
     id: root
 
     layerNamespace: "quickshell-launcher"
-    backdropOpacity: fullscreen || activeStyle === "dock" ? 0 : 0.3
+    backdropOpacity: fullscreen || activeStyle === "dock" || activeStyle === "trie" ? 0 : 0.3
     hideWhenFaded: false
 
     readonly property int cellSize: Settings.launcher.cellSize
     readonly property int appColumns: Settings.launcher.columns
+
+    // What's typed, shared by the search box and the trie scene.
+    property string inputText: ""
 
     readonly property var allModes: ({
         "=": { name: "calc", hint: "Calculator", icon: "calculate" },
@@ -31,13 +34,15 @@ OverlayWindow {
                 on[prefix] = m;
         return on;
     }
-    readonly property var modeInfo: modes[search.text.charAt(0)] ?? null
+    readonly property var modeInfo: modes[inputText.charAt(0)] ?? null
     readonly property string mode: modeInfo?.name ?? "apps"
-    readonly property string query: (modeInfo ? search.text.slice(1) : search.text).trim()
-    readonly property var styles: ["bar", "dock", "center", "fullscreen", "spotlight"]
+    readonly property string query: (modeInfo ? inputText.slice(1) : inputText).trim()
+    readonly property var styles: ["bar", "dock", "center", "fullscreen", "spotlight", "trie"]
     property string activeStyle: "bar"
     readonly property bool spotlight: activeStyle === "spotlight"
     readonly property bool fullscreen: activeStyle === "fullscreen"
+    readonly property bool trie: activeStyle === "trie"
+    readonly property bool trieApps: trie && mode === "apps"
     readonly property int cell: Math.round(cellSize * (fullscreen ? 1.35 : 1))
     readonly property int fsWidth: Math.min(1500, width - 160)
     readonly property int fsColumns: Math.max(4, Math.floor(fsWidth / cell))
@@ -128,6 +133,17 @@ OverlayWindow {
         }
     }
 
+    function focusActive() {
+        if (!root.open)
+            return;
+        if (root.trie && root.mode === "apps") {
+            if (trieLoader.item)
+                trieLoader.item.focusInput();
+        } else {
+            search.forceActiveFocus();
+        }
+    }
+
     function toggle(style) {
         if (dockWait.running) {
             dockWait.stop();
@@ -138,9 +154,10 @@ OverlayWindow {
             open = false;
             return;
         }
-        const want = styles.includes(style) ? style : styles.includes(Settings.launcher.style) ? Settings.launcher.style : "bar";
+        const want = styles.includes(style) ? style : styles.includes(Settings.launcher.style) ? Settings.launcher.style : "trie";
         const name = screen?.name ?? "";
         activeStyle = want === "dock" && !Dock.availableOn(name) ? "center" : want;
+        inputText = "";
         search.text = "";
         category = "";
         grid.currentIndex = 0;
@@ -177,8 +194,20 @@ OverlayWindow {
         open = false;
     }
 
+    onInputTextChanged: {
+        if (search.text !== inputText)
+            search.text = inputText;
+    }
+    onOpenChanged: {
+        if (open)
+            Qt.callLater(root.focusActive);
+    }
     onQueryChanged: if (mode === "calc") Calculator.evaluate(query)
-    onModeChanged: if (mode === "clipboard") ClipboardHistory.refresh()
+    onModeChanged: {
+        if (mode === "clipboard")
+            ClipboardHistory.refresh();
+        Qt.callLater(root.focusActive);
+    }
 
     function deleteClip(item) {
         if (item?.pin)
@@ -211,7 +240,8 @@ OverlayWindow {
         function open(text: string): void {
             if (!root.open)
                 root.toggle("");
-            search.text = text;
+            root.inputText = text;
+            Qt.callLater(root.focusActive);
         }
     }
 
@@ -224,11 +254,11 @@ OverlayWindow {
 
     property real shown: root.open && root.activeStyle !== "bar" ? 1 : 0
     Behavior on shown { NumberAnimation { duration: Theme.ms(root.open ? 280 : 180); easing.type: Easing.OutCubic } }
-    onShownChanged: if (shown === 0 && activeStyle !== "bar") finish()
+    onShownChanged: if (shown === 0 && activeStyle !== "bar" && activeStyle !== "trie") finish()
 
     readonly property int spotlightHeight: {
         const m = 2 * Theme.pad(20, 24);
-        if (search.text === "")
+        if (inputText === "")
             return m + 52 + (Object.keys(modes).length ? 14 + 30 : 0);
         const rows = Math.max(1, Math.min(columns === 1 ? 7 : 4, Math.ceil(grid.count / columns)));
         return m + 52 + 14 + rows * grid.cellHeight;
@@ -280,11 +310,44 @@ OverlayWindow {
         }
     }
 
+    // The trie style's full-window scene (dhr-launcher parity). It stays
+    // loaded through its own exit animation and tells us when it's done.
+    Loader {
+        id: trieLoader
+        anchors.fill: parent
+        active: root.trie && root.visible
+        sourceComponent: trieComponent
+
+        onLoaded: if (root.open && root.trieApps)
+            Qt.callLater(root.focusActive)
+    }
+
+    Component {
+        id: trieComponent
+
+        LauncherTrie {
+            anchors.fill: parent
+            hostText: root.inputText
+            opened: root.open
+            appsActive: root.mode === "apps"
+
+            onTextEdited: text => {
+                if (root.inputText !== text)
+                    root.inputText = text;
+            }
+            onCloseRequested: root.open = false
+            onClosed: {
+                if (!root.open)
+                    root.finish();
+            }
+        }
+    }
+
     Rectangle {
         id: floatCard
         readonly property real t: root.shown
         readonly property bool morph: root.activeStyle === "dock"
-        visible: root.activeStyle !== "bar" && !root.fullscreen && t > 0
+        visible: root.activeStyle !== "bar" && !root.fullscreen && !root.trieApps && t > 0
         x: root.floatFrom.x + (root.floatTarget.x - root.floatFrom.x) * t
         y: root.floatFrom.y + (root.floatTarget.y - root.floatFrom.y) * t
         width: root.floatFrom.width + (root.floatTarget.width - root.floatFrom.width) * t
@@ -331,6 +394,7 @@ OverlayWindow {
         id: body
         parent: root.activeStyle === "bar" ? barSlot : root.fullscreen ? fsSlot : floatSlot
         anchors.fill: parent
+        visible: !root.trieApps
 
         ColumnLayout {
             anchors.fill: parent
@@ -375,10 +439,19 @@ OverlayWindow {
                         selectedTextColor: Theme.accentText
                         font.family: Theme.font
                         font.pixelSize: Theme.fontSize + 4
-                        focus: root.open
-                        onTextChanged: grid.currentIndex = 0
+                        focus: root.open && !(root.trie && root.mode === "apps")
+                        onTextChanged: {
+                            if (root.inputText !== text)
+                                root.inputText = text;
+                            grid.currentIndex = 0;
+                        }
 
-                        Keys.onEscapePressed: root.open = false
+                        Keys.onEscapePressed: {
+                            if (root.trie && root.inputText !== "")
+                                root.inputText = "";
+                            else
+                                root.open = false;
+                        }
                         Keys.onReturnPressed: event => root.activate(root.results[grid.currentIndex], event.modifiers & Qt.ShiftModifier)
                         Keys.onEnterPressed: event => root.activate(root.results[grid.currentIndex], event.modifiers & Qt.ShiftModifier)
                         Keys.onUpPressed: grid.moveCurrentIndexUp()
@@ -412,7 +485,7 @@ OverlayWindow {
 
                         Label {
                             anchors.verticalCenter: parent.verticalCenter
-                            visible: search.text === ""
+                            visible: root.inputText === ""
                             text: "Search apps…"
                             color: Theme.overlay
                             font.pixelSize: Theme.fontSize + 4
@@ -430,7 +503,7 @@ OverlayWindow {
                 id: modeChips
                 Layout.fillWidth: !root.fullscreen
                 Layout.alignment: Qt.AlignHCenter
-                visible: search.text === ""
+                visible: root.inputText === ""
                 spacing: 8
 
                 Repeater {
@@ -478,8 +551,8 @@ OverlayWindow {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                search.text = chip.modelData;
-                                search.forceActiveFocus();
+                                root.inputText = chip.modelData;
+                                root.focusActive();
                             }
                         }
                     }
@@ -533,7 +606,7 @@ OverlayWindow {
 
             GridView {
                 id: grid
-                visible: !(root.spotlight && search.text === "")
+                visible: !(root.spotlight && root.inputText === "")
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.alignment: Qt.AlignTop
@@ -684,8 +757,8 @@ OverlayWindow {
                 Label {
                     anchors.centerIn: parent
                     visible: grid.count === 0
-                    text: root.mode === "apps" ? "No apps match “" + search.text + "”"
-                        : root.query === "" ? "Type after “" + search.text.charAt(0) + "”"
+                    text: root.mode === "apps" ? "No apps match “" + root.inputText + "”"
+                        : root.query === "" ? "Type after “" + root.inputText.charAt(0) + "”"
                         : "No matches"
                     color: Theme.overlay
                 }

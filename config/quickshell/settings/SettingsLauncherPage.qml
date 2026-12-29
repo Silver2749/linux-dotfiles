@@ -9,16 +9,17 @@ import qs.widgets
 SettingsPage {
     id: root
     title: "Launcher"
-    subtitle: "The app grid (Super + A) and its modes."
+    subtitle: "The app launcher (Super + A) and its modes."
 
     readonly property var l: Settings.launcher
-    readonly property string style: ["bar", "dock", "center", "fullscreen", "spotlight"].includes(l.style) ? l.style : "bar"
+    readonly property string style: ["bar", "dock", "center", "fullscreen", "spotlight", "trie"].includes(l.style) ? l.style : "trie"
     readonly property var styles: [
         { id: "bar", label: "Attached to bar", description: "Grows out of the bar.", r: [0.28, 0.1, 0.44, 0.46] },
         { id: "dock", label: "Attached to dock", description: "Grows out of the dock, which comes in first.", r: [0.28, 0.3, 0.44, 0.44] },
         { id: "center", label: "Centered", description: "A card in the middle of the screen.", r: [0.26, 0.24, 0.48, 0.52] },
         { id: "fullscreen", label: "Fullscreen", description: "Big icons over the whole screen, with categories.", r: [0, 0, 1, 1] },
-        { id: "spotlight", label: "Spotlight", description: "Just a search field. Results show as you type.", r: [0.24, 0.2, 0.52, 0.1] }
+        { id: "spotlight", label: "Spotlight", description: "Just a search field. Results show as you type.", r: [0.24, 0.2, 0.52, 0.1] },
+        { id: "trie", label: "Trie tree", description: "Branches that grow as you type.", r: [0.22, 0.24, 0.56, 0.52] }
     ]
 
     SettingsSection {
@@ -84,6 +85,7 @@ SettingsPage {
                             Rectangle {
                                 readonly property var r: styleCard.modelData.r
                                 readonly property bool full: styleCard.modelData.id === "fullscreen"
+                                visible: full || styleCard.modelData.id !== "trie"
                                 x: full ? parent.width * 0.12 : parent.width * r[0]
                                 y: full ? parent.height * 0.18 : parent.height * r[1]
                                 width: full ? parent.width * 0.76 : parent.width * r[2]
@@ -122,6 +124,57 @@ SettingsPage {
                                         radius: 2
                                         color: Theme.text
                                         opacity: 0.35
+                                    }
+                                }
+                            }
+
+                            Item {
+                                visible: styleCard.modelData.id === "trie"
+                                anchors.fill: parent
+
+                                Rectangle {
+                                    x: 10
+                                    y: parent.height / 2 - 4
+                                    width: 8
+                                    height: 8
+                                    radius: 4
+                                    color: Theme.accent
+                                }
+                                Rectangle {
+                                    x: 18
+                                    y: parent.height / 2 - 1
+                                    width: 20
+                                    height: 2
+                                    color: Theme.accent
+                                }
+                                Repeater {
+                                    model: [
+                                        { dy: -16, dot: 0.3, dim: 0.55 },
+                                        { dy: 0, dot: 0.48, dim: 0.95 },
+                                        { dy: 16, dot: 0.66, dim: 0.55 }
+                                    ]
+                                    Item {
+                                        id: trieRow
+                                        required property var modelData
+                                        x: 36
+                                        y: screenBox.height / 2 + modelData.dy
+                                        width: screenBox.width - 48
+                                        height: 2
+
+                                        Rectangle {
+                                            anchors.fill: parent
+                                            radius: 1
+                                            color: Theme.accent
+                                            opacity: trieRow.modelData.dim
+                                        }
+                                        Rectangle {
+                                            x: parent.width * trieRow.modelData.dot
+                                            y: -2
+                                            width: 6
+                                            height: 6
+                                            radius: 3
+                                            color: Theme.accent
+                                        }
                                     }
                                 }
                             }

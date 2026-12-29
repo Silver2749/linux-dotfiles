@@ -157,7 +157,7 @@ Singleton {
             }
 
             property JsonObject launcher: JsonObject {
-                property string style: "bar"
+                property string style: "trie"
                 property int columns: 6
                 property int cellSize: 128
                 property bool mostUsedFirst: true
