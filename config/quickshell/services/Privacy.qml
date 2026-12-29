@@ -62,7 +62,7 @@ Singleton {
         }
     }
     Timer {
-        interval: 4000
+        interval: 15000
         running: true
         repeat: true
         triggeredOnStart: true

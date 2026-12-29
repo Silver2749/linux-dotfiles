@@ -8,6 +8,7 @@ if pkill -INT -x wf-recorder; then
 	notify-send "Recording saved" "$(cat "$state")"
 	exit 0
 fi
+[[ ${1:-} == stop ]] && exit 1
 
 case ${1:-region} in
 region) geom=$(slurp) || exit 0; set -- -g "$geom" ;;
@@ -18,6 +19,7 @@ dir="$(xdg-user-dir VIDEOS)/Recordings"
 mkdir -p "$dir"
 file="$dir/$(date +%Y%m%d-%H%M%S).mp4"
 echo "$file" >"$state"
+printf '__recorder_start %s\n' "$(date +%s)"
 
 log=$runtime/recording.log
 wf-recorder "$@" --audio="$(pactl get-default-sink).monitor" \

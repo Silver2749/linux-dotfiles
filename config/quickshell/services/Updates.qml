@@ -7,6 +7,7 @@ import QtQuick
 Singleton {
     id: root
 
+    readonly property string statePath: Quickshell.env("HOME") + "/.local/state/quickshell/updates.json"
     property var pikadots: null
     property var system: null
     property real checked: 0
@@ -36,6 +37,34 @@ Singleton {
             check();
     }
 
+    function restoreState(raw) {
+        try {
+            const saved = JSON.parse(raw);
+            if (!saved || typeof saved !== "object")
+                return;
+            if (typeof saved.checked === "number" && isFinite(saved.checked))
+                root.checked = saved.checked;
+            if (saved.pikadots === null || (typeof saved.pikadots === "object" && !Array.isArray(saved.pikadots)))
+                root.pikadots = saved.pikadots;
+            if (saved.system === null || (typeof saved.system === "object" && !Array.isArray(saved.system)))
+                root.system = saved.system;
+            if (typeof saved.notifiedBehind === "number" && isFinite(saved.notifiedBehind))
+                root.notifiedBehind = saved.notifiedBehind;
+            if (typeof saved.notifiedSystem === "number" && isFinite(saved.notifiedSystem))
+                root.notifiedSystem = saved.notifiedSystem;
+        } catch (e) {}
+    }
+
+    function saveState() {
+        stateFile.setText(JSON.stringify({
+            pikadots: pikadots,
+            system: system,
+            checked: checked,
+            notifiedBehind: notifiedBehind,
+            notifiedSystem: notifiedSystem
+        }) + "\n");
+    }
+
     function updatePikadots() {
         Apps.terminal(["sh", "-c", "\"$HOME/.local/bin/pikadots\" update" + afterRun]);
     }
@@ -62,13 +91,20 @@ Singleton {
     Timer {
         interval: 60000
         running: Settings.updates.checkHours > 0
-        onTriggered: root.check()
+        onTriggered: root.checkIfOld()
     }
     Timer {
         interval: Math.max(1, Settings.updates.checkHours) * 3600000
         running: Settings.updates.checkHours > 0
         repeat: true
         onTriggered: root.check()
+    }
+
+    FileView {
+        id: stateFile
+        path: root.statePath
+        printErrors: false
+        onLoaded: root.restoreState(text())
     }
 
     FileView {
@@ -98,6 +134,7 @@ Singleton {
                 root.system = r.system;
                 root.checked = r.checked;
                 root.announce();
+                root.saveState();
             }
         }
         onExited: {

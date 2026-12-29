@@ -10,6 +10,9 @@ Singleton {
     readonly property string script: Quickshell.env("HOME") + "/.config/hypr/scripts/record.sh"
     property bool active: false
     property real startedAt: 0
+    property bool owned: false
+    property string pending: ""
+    property real fallbackStartedAt: 0
     readonly property int elapsed: active && startedAt > 0 ? Math.max(0, Math.floor(clock.date.getTime() / 1000 - startedAt)) : 0
     readonly property string elapsedText: {
         const s = elapsed;
@@ -18,11 +21,23 @@ Singleton {
     }
 
     function record(what) {
-        Quickshell.execDetached(["sh", "-c", "sleep 0.3; exec " + script + " " + what]);
+        if (active) {
+            stop();
+            return;
+        }
+        if (recorder.running || startDelay.running)
+            return;
+        pending = what;
+        startDelay.restart();
     }
 
     function stop() {
-        Quickshell.execDetached([script]);
+        startDelay.stop();
+        pending = "";
+        if (stopper.running)
+            return;
+        stopper.command = [script, "stop"];
+        stopper.running = true;
     }
 
     SystemClock {
@@ -31,20 +46,73 @@ Singleton {
         enabled: root.active
     }
 
+    Timer {
+        id: startDelay
+        interval: 300
+        onTriggered: {
+            if (!root.pending)
+                return;
+            recorder.command = [root.script, root.pending];
+            root.pending = "";
+            recorder.running = true;
+        }
+    }
+
     Process {
-        id: check
+        id: recorder
+        stdout: SplitParser {
+            onRead: line => {
+                const match = /^__recorder_start (\d+)$/.exec(line);
+                if (match) {
+                    root.startedAt = Number(match[1]);
+                    root.active = true;
+                    root.owned = true;
+                }
+            }
+        }
+        onExited: {
+            if (!root.owned)
+                return;
+            root.active = false;
+            root.startedAt = 0;
+            root.owned = false;
+        }
+    }
+
+    Process {
+        id: stopper
+        onExited: code => {
+            if (code === 0) {
+                root.active = false;
+                root.startedAt = 0;
+                root.owned = false;
+            }
+        }
+    }
+
+    Process {
+        id: fallback
         command: ["sh", "-c", "pgrep -x wf-recorder >/dev/null && stat -c %Y \"$XDG_RUNTIME_DIR/recording-path\""]
         stdout: StdioCollector {
-            onStreamFinished: root.startedAt = Number(text.trim()) || 0
+            onStreamFinished: root.fallbackStartedAt = Number(text.trim()) || 0
         }
-        onExited: code => root.active = code === 0
+        onExited: code => {
+            if (code === 0) {
+                root.startedAt = root.fallbackStartedAt;
+                root.active = true;
+            } else if (!root.owned || !recorder.running) {
+                root.active = false;
+                root.startedAt = 0;
+                root.owned = false;
+            }
+        }
     }
 
     Timer {
-        interval: 1000
+        interval: 10000
         running: true
         repeat: true
         triggeredOnStart: true
-        onTriggered: check.running = true
+        onTriggered: if (!fallback.running) fallback.running = true
     }
 }

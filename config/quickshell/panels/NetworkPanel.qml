@@ -44,9 +44,11 @@ Item {
     onShownChanged: {
         if (wifiDevice)
             wifiDevice.scannerEnabled = shown;
+        VpnService.watch(shown);
         if (shown)
             VpnService.refresh();
     }
+    Component.onDestruction: if (shown) VpnService.watch(false)
 
     Process {
         id: passwordPrompt

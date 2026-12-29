@@ -9,7 +9,25 @@ SettingsPage {
     title: "VPN"
     subtitle: "Connect, see why a connection failed, and change servers, sign-in, routing and certificates."
 
-    Component.onCompleted: VpnService.refresh()
+    property bool watchingVpn: false
+
+    function syncVpnWatch() {
+        if (shown === watchingVpn)
+            return;
+        watchingVpn = shown;
+        VpnService.watch(watchingVpn);
+    }
+
+    onShownChanged: {
+        syncVpnWatch();
+        if (shown)
+            VpnService.refresh();
+    }
+    Component.onCompleted: {
+        syncVpnWatch();
+        VpnService.refresh();
+    }
+    Component.onDestruction: if (watchingVpn) VpnService.watch(false)
 
     SystemClock {
         id: clock

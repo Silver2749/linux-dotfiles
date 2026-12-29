@@ -19,6 +19,7 @@ Singleton {
     property var logLines: []
     property string logFor: ""
     property bool loading: false
+    property int watchers: 0
 
     function detail(uuid) {
         return details.find(d => d.uuid === uuid) ?? null;
@@ -28,8 +29,15 @@ Singleton {
         return connections.find(c => c.name === name || c.uuid === name) ?? null;
     }
 
+    function watch(on) {
+        const next = Math.max(0, watchers + (on ? 1 : -1));
+        if (next !== watchers)
+            watchers = next;
+    }
+
     function refresh() {
-        poll.running = true;
+        if (!poll.running)
+            poll.running = true;
         loadDetails();
     }
 
@@ -251,11 +259,11 @@ Singleton {
     }
 
     Timer {
-        interval: 3000
+        interval: root.watchers > 0 ? 3000 : 30000
         running: true
         repeat: true
         triggeredOnStart: true
-        onTriggered: poll.running = true
+        onTriggered: if (!poll.running) poll.running = true
     }
 
     Timer {

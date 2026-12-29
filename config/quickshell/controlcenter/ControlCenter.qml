@@ -17,6 +17,13 @@ PanelWindow {
     property string detail: ""
     property string shownDetail: ""
 
+    onOpenChanged: {
+        VpnService.watch(open);
+        if (open)
+            VpnService.refresh();
+    }
+    Component.onDestruction: if (open) VpnService.watch(false)
+
     readonly property var details: ({
         account: { title: "Account", page: accountPage },
         music: { title: "Music", page: musicPage },
