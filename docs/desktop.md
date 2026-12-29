@@ -373,12 +373,8 @@ text. Settings > Accessibility turns tooltips off or changes the delay.
   The keybindings drive it with `qs ipc call overview next|prev|commit|cancel`; `overview toggle`
   opens it without holding a key.
 - **Drop-down terminal** (Super + \`): stays running while hidden.
-- **Wallpaper picker** (Super + Shift + W): a fan of `~/Pictures/Wallpapers` opening from a
-  hub on the screen's edge, tinted with each wallpaper's palette. Arrow keys or the wheel
-  turn it; Enter sets, Space peeks, F favourites, S sorts (name, colour or newest) and Tab
-  switches Local/Favourites. Click a blade to bring it forward, double-click to set, drag
-  up or down to turn the fan, drag the hub along the edge (double-click resets it) or scrub
-  the ribbon. Picking one recolors everything ([theming.md](theming.md)).
+- **Wallpaper picker** (Super + Shift + W): a strip of `~/Pictures/Wallpapers`; picking one
+  recolors everything ([theming.md](theming.md)).
 - **Cheatsheet** (Super + ?): every shortcut, read live from Hyprland. `qs ipc call keybinds
   clear` drops every shortcut changed in Settings > Keybindings (`pikadots keybinds reset` uses it).
 - **On-screen indicator** for volume, microphone mute, screen brightness and keyboard backlight
