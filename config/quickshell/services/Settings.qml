@@ -25,6 +25,7 @@ Singleton {
     readonly property JsonObject updates: adapter.updates
     readonly property JsonObject drives: adapter.drives
     readonly property JsonObject accessibility: adapter.accessibility
+    readonly property JsonObject wallpaper: adapter.wallpaper
     property alias startup: adapter.startup
     property alias windowRules: adapter.windowRules
     property alias keybinds: adapter.keybinds
@@ -230,6 +231,14 @@ Singleton {
                 property string photos: ""
                 property int photoMinutes: 5
                 property var profileNames: ({})
+            }
+
+            property JsonObject wallpaper: JsonObject {
+                property string sort: "name"
+                property string choice: "grow"
+                property real hubX: 1
+                property real hubY: 0.5
+                property var favorites: []
             }
 
             property JsonObject dock: JsonObject {
