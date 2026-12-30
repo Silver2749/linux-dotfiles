@@ -124,7 +124,9 @@ Component.onCompleted: {
 
     anchors.fill: parent
     // Fading out towards the top and bottom of the screen, where the rows
-    // that don't fit run off.
+    // that don't fit run off. A fork with visible children is clamped inside
+    // the fully opaque part of this range (see place()), so its branch stays
+    // attached to the seed while any of its letters remain on show.
     readonly property real edgeFade: Math.max(0, Math.min(1, (ay - scene.freeT - 40) / 110, (scene.freeT + scene.freeH - 70 - ay) / 110))
     opacity: life * (lit ? Math.max(0.35, edgeFade) : edgeFade)
     z: lit ? 2 : 1

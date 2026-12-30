@@ -1,4 +1,3 @@
-// From dhrruvsharma/shell (GPL-3.0), AppTrie.js
 // The trie behind the launcher's tree (LauncherTrie.qml).
 //
 // Every app is filed under several keys, its roots: its whole name, each
@@ -356,6 +355,35 @@ function place(top, p) {
             const dy = p.y - s.y;
             for (const n of nodes)
                 n.y += dy;
+        }
+    }
+
+    // A fork with children on screen stays inside the fully opaque middle of
+    // the viewport, so its branch from the seed never scrolls away or fades
+    // out while its letters are still visible.
+    if (p.top !== undefined && p.bottom !== undefined) {
+        let lo = p.safeTop ?? p.top + 36;
+        let hi = p.safeBottom ?? p.bottom - 36;
+        if (lo > hi) {
+            const mid = (p.top + p.bottom) / 2;
+            lo = hi = mid;
+        }
+        const shown = new Set();
+        for (const n of nodes)
+            if (n.y >= p.top && n.y <= p.bottom)
+                shown.add(n.key);
+        for (let i = nodes.length - 1; i >= 0; i--) {
+            const n = nodes[i];
+            if (shown.has(n.key) && n.parentKey)
+                shown.add(n.parentKey);
+        }
+        for (const n of nodes) {
+            if (n.kind === "inner" && shown.has(n.key)) {
+                if (n.y < lo)
+                    n.y = lo;
+                else if (n.y > hi)
+                    n.y = hi;
+            }
         }
     }
 

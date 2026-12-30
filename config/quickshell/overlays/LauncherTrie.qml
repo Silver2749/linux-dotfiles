@@ -320,12 +320,16 @@ Item {
     // change handler, where the tree is rebuilt.)
     readonly property real seedX: freeL + 72
     readonly property real step: Math.min(30, freeW * 0.2 / Math.max(1, walked.typed.length))
-    readonly property real colW: 140
+    readonly property real colW: 160
     // Rows a fixed, roomy distance apart; more than fit scroll past the
     // trunk like the wheel's rim. Buds open while there are fewer rows than
     // this.
     readonly property int budget: 40
-    readonly property real rowH: 56
+    readonly property real rowH: 64
+    // Forks with visible children stay clear of the edge fade, where branches
+    // are fully opaque.
+    readonly property real forkTop: freeT + 150
+    readonly property real forkBottom: freeT + freeH - 180
 
     function knotX(i) {
         return seedX + 40 + i * Math.min(30, freeW * 0.2 / Math.max(1, walked.typed.length));
@@ -409,6 +413,10 @@ Item {
             rowH: rowH,
             selH: rowH,
             room: room,
+            top: freeT,
+            bottom: freeT + freeH,
+            safeTop: forkTop,
+            safeBottom: forkBottom,
             sel: ""
         });
         let sel = selKey;
@@ -423,6 +431,10 @@ Item {
             rowH: rowH,
             selH: selH,
             room: room,
+            top: freeT,
+            bottom: freeT + freeH,
+            safeTop: forkTop,
+            safeBottom: forkBottom,
             sel: sel
         });
         selKey = sel;
