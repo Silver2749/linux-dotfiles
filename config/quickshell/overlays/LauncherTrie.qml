@@ -393,7 +393,8 @@ Item {
     function defaultSel(nodes) {
         if (dead)
             return grafts.length > 0 ? grafts[0].key : "";
-        const best = tree.best;
+        const konsole = walked.typed.length === 0 ? Object.keys(trie.byId).find(id => trie.byId[id].name === "Konsole") : undefined;
+        const best = konsole ?? tree.best;
         if (nodes.some(n => n.key === "L" + best))
             return "L" + best;
         const bud = nodes.find(n => n.kind === "bud" && n.ids.includes(best));
