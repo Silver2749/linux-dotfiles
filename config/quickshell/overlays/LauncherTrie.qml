@@ -197,6 +197,7 @@ Item {
 
     function comeIn() {
         waiting = false;
+        Qt.callLater(root.relayout, false);
         startAnyway.stop();
         goOut.stop();
         comeIn_.restart();
