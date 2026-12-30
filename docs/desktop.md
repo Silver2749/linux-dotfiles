@@ -378,7 +378,9 @@ text. Settings > Accessibility turns tooltips off or changes the delay.
   turn it; Enter sets, Space peeks, F favourites, S sorts (name, colour or newest) and Tab
   switches Local/Favourites. Click a blade to bring it forward, double-click to set, drag
   up or down to turn the fan, drag the hub along the edge (double-click resets it) or scrub
-  the ribbon. Picking one recolors everything ([theming.md](theming.md)).
+  the ribbon. Picking one recolors everything ([theming.md](theming.md)). Settings ›
+  Appearance › **Wallpaper picker** switches between **Fan** and the original searchable
+  **Strip**.
 - **Cheatsheet** (Super + ?): every shortcut, read live from Hyprland. `qs ipc call keybinds
   clear` drops every shortcut changed in Settings > Keybindings (`pikadots keybinds reset` uses it).
 - **On-screen indicator** for volume, microphone mute, screen brightness and keyboard backlight

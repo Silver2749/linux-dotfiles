@@ -28,7 +28,14 @@ ShellRoot {
     }
 
     Cheatsheet {}
-    WallpaperPicker {}
+    LazyLoader {
+        active: Settings.wallpaper.style !== "strip"
+        WallpaperPicker {}
+    }
+    LazyLoader {
+        active: Settings.wallpaper.style === "strip"
+        WallpaperPickerStrip {}
+    }
     NotificationPopups {}
     Launcher {}
     PowerMenu {}

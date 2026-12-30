@@ -168,6 +168,20 @@ SettingsPage {
                 onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.config/hypr/scripts/app.sh", "files", root.folder])
             }
         }
+
+        SettingsRow {
+            icon: "wallpaper"
+            title: "Wallpaper picker"
+            description: "Super + Shift + W. Fan opens blades from a dial on the screen's edge; Strip is the original searchable row of thumbnails."
+            SettingsSegmented {
+                options: [
+                    { value: "fan", label: "Fan", icon: "auto_awesome" },
+                    { value: "strip", label: "Strip", icon: "view_carousel" }
+                ]
+                current: Settings.wallpaper.style === "strip" ? "strip" : "fan"
+                onPicked: v => Settings.wallpaper.style = v
+            }
+        }
     }
 
     SettingsSection {

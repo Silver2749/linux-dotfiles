@@ -234,6 +234,7 @@ Singleton {
             }
 
             property JsonObject wallpaper: JsonObject {
+                property string style: "fan"
                 property string sort: "name"
                 property string choice: "grow"
                 property real hubX: 1

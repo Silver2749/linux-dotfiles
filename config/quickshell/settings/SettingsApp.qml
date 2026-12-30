@@ -11,7 +11,7 @@ Scope {
 
     readonly property var pages: [
         { key: "appearance", group: "Personalize", title: "Appearance", icon: "palette",
-            keywords: "wallpaper colors theme dark light mode palette scheme transparency opacity roundness rounded corners radius square circle cursor pointer size", source: "SettingsAppearancePage.qml" },
+            keywords: "wallpaper picker fan strip switcher styles colors theme dark light mode palette scheme transparency opacity roundness rounded corners radius square circle cursor pointer size", source: "SettingsAppearancePage.qml" },
         { key: "fonts", group: "Personalize", title: "Fonts & icons", icon: "font_download",
             keywords: "font typeface text size icons weight", source: "SettingsFontsPage.qml" },
         { key: "bar", group: "Personalize", title: "Bar", icon: "toolbar",
