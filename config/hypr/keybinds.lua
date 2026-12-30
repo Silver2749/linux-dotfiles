@@ -145,6 +145,11 @@ hl.bind(mod .. " + W", hl.dsp.group.toggle(), { description = "Toggle window gro
 hl.bind(mod .. " + ALT + right", hl.dsp.group.next(), { description = "Next window in group" })
 hl.bind(mod .. " + ALT + left", hl.dsp.group.prev(), { description = "Previous window in group" })
 hl.bind(mod .. " + M", hl.dsp.window.fullscreen(), { description = "Toggle fullscreen window" })
+hl.bind(
+	mod .. " + R",
+	hl.dsp.exec_cmd("hyprctl reload; qs kill; qs -d"),
+	{ description = "Reload Hyprland and restart Quickshell" }
+)
 
 hl.bind(mod .. " + left", hl.dsp.focus({ direction = "left" }), { description = "Focus window left" })
 hl.bind(mod .. " + down", hl.dsp.focus({ direction = "down" }), { description = "Focus window down" })
