@@ -406,7 +406,7 @@ function branch(style, x0, y0, x1, y1) {
     const f = v => Math.round(v * 10) / 10;
     const dx = x1 - x0;
     const dy = y1 - y0;
-    if (style === "constellation" || Math.abs(dy) < 0.5)
+    if (style === "constellation")
         return "M " + f(x0) + " " + f(y0) + " L " + f(x1) + " " + f(y1);
     if (style === "chart") {
         const xm = x0 + Math.min(28, dx * 0.4);
@@ -418,6 +418,6 @@ function branch(style, x0, y0, x1, y1) {
         const s = Math.sign(dy);
         return "M " + f(x0) + " " + f(y0) + " H " + f(xm - c) + " L " + f(xm) + " " + f(y0 + s * c) + " V " + f(y1 - s * c) + " L " + f(xm + c) + " " + f(y1) + " H " + f(x1);
     }
-    const k = Math.min(dx * 0.55, 120);
-    return "M " + f(x0) + " " + f(y0) + " C " + f(x0 + k) + " " + f(y0) + " " + f(x1 - k) + " " + f(y1) + " " + f(x1) + " " + f(y1);
+    const bend = dy > 0 ? 12 : -12;
+    return "M " + f(x0) + " " + f(y0) + " C " + f(x0 + dx * 0.35) + " " + f(y0 - bend) + " " + f(x1 - dx * 0.55) + " " + f(y1 + bend) + " " + f(x1) + " " + f(y1);
 }

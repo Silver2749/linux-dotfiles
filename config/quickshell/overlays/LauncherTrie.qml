@@ -321,12 +321,12 @@ Item {
     // change handler, where the tree is rebuilt.)
     readonly property real seedX: freeL + 72
     readonly property real step: Math.min(30, freeW * 0.2 / Math.max(1, walked.typed.length))
-    readonly property real colW: 160
+    readonly property real colW: 240
     // Rows a fixed, roomy distance apart; more than fit scroll past the
     // trunk like the wheel's rim. Buds open while there are fewer rows than
     // this.
     readonly property int budget: 40
-    readonly property real rowH: 64
+    readonly property real rowH: 84
     // Forks with visible children stay clear of the edge fade, where branches
     // are fully opaque.
     readonly property real forkTop: freeT + 150
