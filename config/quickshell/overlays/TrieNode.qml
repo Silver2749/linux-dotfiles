@@ -249,7 +249,7 @@ Component.onCompleted: {
 
     Row {
         visible: node.isBud
-        x: node.ax + 14
+        x: node.ax + 10
         y: node.ay + node.droop - height / 2
         spacing: 6
         opacity: node.bloom
@@ -331,7 +331,7 @@ Component.onCompleted: {
             border.color: node.alpha(node.scene.accent, 0.45)
         }
         visible: node.isApp && node.app !== null
-        x: node.ax + 8
+        x: node.ax + 10
         y: node.ay + node.droop - iconSize / 2
         width: 560
         height: column.height
