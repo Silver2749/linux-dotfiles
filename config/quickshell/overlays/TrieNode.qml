@@ -138,6 +138,15 @@ Component.onCompleted: {
 
     Item {
         id: edgeBox
+        property real pulse: 1
+        opacity: node.lit ? pulse : 1
+
+        SequentialAnimation on pulse {
+            running: node.lit
+            loops: Animation.Infinite
+            NumberAnimation { to: 0.3; duration: 700; easing.type: Easing.InOutSine }
+            NumberAnimation { to: 1; duration: 700; easing.type: Easing.InOutSine }
+        }
         readonly property real pad: 8
         readonly property real x0: Math.min(node.apx, node.ax)
         readonly property real y0: Math.min(node.apy, node.ay + node.droop) - pad
@@ -183,7 +192,7 @@ Component.onCompleted: {
         font.pixelSize: node.isApp ? 14 : 18
         font.weight: node.lit ? Font.DemiBold : Font.Normal
         font.italic: node.style === "chart" && node.isApp
-        color: node.lit ? node.scene.accent : node.alpha(node.ink, node.isApp ? 0.5 : 0.8)
+        color: node.lit ? node.scene.accent : node.alpha(node.ink, node.isApp ? 0.75 : 0.95)
     }
 
     // ── The knot at a fork or a bud ──────────────────────────────────────────
@@ -314,6 +323,19 @@ Component.onCompleted: {
 
     Item {
         id: fruit
+
+        Rectangle {
+            visible: node.sel
+            z: -1
+            x: -10
+            y: -8
+            width: icon.width + 32 + Math.min(column.width, Math.max(appName.implicitWidth, appComment.implicitWidth, actionFlow.childrenRect.width))
+            height: fruit.height + 16
+            radius: 18
+            color: node.alpha(node.scene.accent, 0.1)
+            border.width: 1
+            border.color: node.alpha(node.scene.accent, 0.45)
+        }
         visible: node.isApp && node.app !== null
         x: node.ax + 8
         y: node.ay + node.droop - iconSize / 2
@@ -380,6 +402,7 @@ Component.onCompleted: {
                 width: parent.width
                 height: fruit.iconSize
                 verticalAlignment: Text.AlignVCenter
+                id: appName
                 text: node.app ? node.app.name : ""
                 elide: Text.ElideRight
                 font.family: node.sel ? node.scene.displayFont : node.scene.bodyFont
@@ -391,6 +414,7 @@ Component.onCompleted: {
             Text {
                 visible: node.sel && text.length > 0
                 width: parent.width
+                id: appComment
                 text: node.app ? node.app.comment || node.app.genericName : ""
                 elide: Text.ElideRight
                 font.family: node.scene.bodyFont
@@ -399,6 +423,7 @@ Component.onCompleted: {
             }
 
             Flow {
+                id: actionFlow
                 visible: node.sel && (node.scene.actions.length > 0 || node.app !== null && node.app.terminal)
                 width: parent.width
                 spacing: 6

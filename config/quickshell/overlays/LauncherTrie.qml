@@ -225,7 +225,7 @@ Item {
         NumberAnimation {
             target: scrim
             property: "opacity"
-            to: 0.66
+            to: 0.85
             duration: Theme.ms(300)
             easing.type: Easing.OutCubic
         }
@@ -583,6 +583,15 @@ Item {
     }
 
     function navKey(event) {
+        if (event.modifiers & Qt.ControlModifier) {
+            const by = event.key === Qt.Key_J || event.key === Qt.Key_N ? 1
+                : event.key === Qt.Key_K || event.key === Qt.Key_P ? -1 : 0;
+            if (by !== 0) {
+                applyQuery();
+                moveSel(by);
+                return true;
+            }
+        }
         switch (event.key) {
         case Qt.Key_Down:
             moveSel(1);
