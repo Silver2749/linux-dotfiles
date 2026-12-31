@@ -418,6 +418,6 @@ function branch(style, x0, y0, x1, y1) {
         const s = Math.sign(dy);
         return "M " + f(x0) + " " + f(y0) + " H " + f(xm - c) + " L " + f(xm) + " " + f(y0 + s * c) + " V " + f(y1 - s * c) + " L " + f(xm + c) + " " + f(y1) + " H " + f(x1);
     }
-    const bend = dy > 0 ? 12 : -12;
+    const bend = Math.max(-1, Math.min(1, (dy + 30) / 60)) * Math.min(70, dx * 0.14);
     return "M " + f(x0) + " " + f(y0) + " C " + f(x0 + dx * 0.35) + " " + f(y0 - bend) + " " + f(x1 - dx * 0.55) + " " + f(y1 + bend) + " " + f(x1) + " " + f(y1);
 }

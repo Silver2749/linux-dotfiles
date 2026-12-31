@@ -51,27 +51,27 @@ Item {
     property real apy: py
 
     Behavior on ax {
-        NumberAnimation {
-            duration: Theme.ms(280)
-            easing.type: Easing.OutCubic
+        SmoothedAnimation {
+            duration: Theme.ms(180)
+            velocity: -1
         }
     }
     Behavior on ay {
-        NumberAnimation {
-            duration: Theme.ms(280)
-            easing.type: Easing.OutCubic
+        SmoothedAnimation {
+            duration: Theme.ms(180)
+            velocity: -1
         }
     }
     Behavior on apx {
-        NumberAnimation {
-            duration: Theme.ms(280)
-            easing.type: Easing.OutCubic
+        SmoothedAnimation {
+            duration: Theme.ms(180)
+            velocity: -1
         }
     }
     Behavior on apy {
-        NumberAnimation {
-            duration: Theme.ms(280)
-            easing.type: Easing.OutCubic
+        SmoothedAnimation {
+            duration: Theme.ms(180)
+            velocity: -1
         }
     }
 
@@ -93,12 +93,6 @@ Item {
 Component.onCompleted: {
     growIn.start();
 
-    console.log(
-        "TRIE NODE:", nkey,
-        "parent:", px, py,
-        "start:", apx, apy,
-        "end:", ax, ay
-    );
 }
 
     SequentialAnimation {
@@ -147,7 +141,7 @@ Component.onCompleted: {
             NumberAnimation { to: 0.3; duration: 700; easing.type: Easing.InOutSine }
             NumberAnimation { to: 1; duration: 700; easing.type: Easing.InOutSine }
         }
-        readonly property real pad: 8
+        readonly property real pad: 40
         readonly property real x0: Math.min(node.apx, node.ax)
         readonly property real y0: Math.min(node.apy, node.ay + node.droop) - pad
         x: x0

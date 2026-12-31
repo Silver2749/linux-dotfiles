@@ -272,6 +272,10 @@ Item {
     // ── Keys ─────────────────────────────────────────────────────────────────
 
     function key(event) {
+        if (event.text === "/" && field.text === "") {
+            event.accepted = true;
+            return;
+        }
         if (launching) {
             event.accepted = true;
             return;
