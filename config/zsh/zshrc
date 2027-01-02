@@ -11,6 +11,8 @@ alias ll='eza -lah --icons=auto --git'
 alias la='eza -a --icons=auto'
 alias lt='eza --tree --icons=auto'
 
+alias specs="$HOME/Scripts/specs.sh"
+
 autoload -Uz compinit
 compinit
 
