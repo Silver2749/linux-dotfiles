@@ -12,6 +12,8 @@ if command -v eza >/dev/null; then
 	alias lt='eza --tree --icons=auto'
 fi
 
+alias specs="$HOME/Scripts/specs.sh"
+
 HISTSIZE=10000
 HISTFILESIZE=10000
 HISTCONTROL=ignoreboth:erasedups
