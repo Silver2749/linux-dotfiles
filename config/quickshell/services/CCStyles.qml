@@ -11,6 +11,7 @@ Singleton {
         { id: "tiles", label: "Quick tiles", icon: "grid_view", description: "Large toggles in two columns" },
         { id: "tilesSmall", label: "Quick tiles (small)", icon: "apps", description: "Square toggles in three columns" },
         { id: "sliders", label: "Volume & brightness", icon: "tune", description: "Output volume, microphone and screen brightness" },
+        { id: "equalizer", label: "Equalizer", icon: "equalizer", description: "10-band audio equalizer" },
         { id: "media", label: "Music", icon: "music_note", description: "Compact player, while something plays" },
         { id: "mediaLarge", label: "Music (large)", icon: "album", description: "Big cover and controls" },
         { id: "notifications", label: "Notifications", icon: "notifications", description: "The latest ones" },

@@ -16,9 +16,10 @@ Loader {
     sourceComponent: ({
         header: header, tiles: tiles, tilesSmall: tilesSmall, sliders: sliders, media: media,
         mediaLarge: mediaLarge, notifications: notifications, status: status, system: system,
-        calendar: calendar, weather: weather, updates: updates, actions: actions, tray: tray
+        equalizer: equalizer, calendar: calendar, weather: weather, updates: updates, actions: actions, tray: tray
     })[cardId] ?? null
 
+    Component { id: equalizer; CCEqualizer { cc: root.cc } }
     Component { id: header; CCHeader { cc: root.cc } }
     Component { id: tiles; CCTiles { cc: root.cc } }
     Component { id: tilesSmall; CCTiles { cc: root.cc; small: true } }
