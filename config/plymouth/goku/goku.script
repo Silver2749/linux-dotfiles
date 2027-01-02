@@ -1,0 +1,45 @@
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+
+for (i = 0; i < 8; i++) frames[i] = Image("run" + i + ".png");
+
+runner = Sprite(frames[0]);
+runner.SetX(Window.GetWidth() / 2 - frames[0].GetWidth() / 2);
+runner.SetY(Window.GetHeight() / 2 - frames[0].GetHeight() / 2);
+
+bar_w = Window.GetWidth() * 0.3;
+bar_h = 8;
+bar_x = Window.GetWidth() / 2 - bar_w / 2;
+bar_y = runner.GetY() + frames[0].GetHeight() + 20;
+
+track = Sprite(Image("track.png").Scale(bar_w, bar_h));
+track.SetPosition(bar_x, bar_y, 1);
+
+fill_img = Image("bar.png");
+fill = Sprite();
+fill.SetPosition(bar_x, bar_y, 2);
+
+tick = 0;
+fun refresh() {
+    runner.SetImage(frames[Math.Int(tick / 5) % 8]);
+    tick++;
+}
+Plymouth.SetRefreshFunction(refresh);
+
+fun progress(time, p) {
+    w = Math.Int(bar_w * p);
+    if (w > 0) fill.SetImage(fill_img.Scale(w, bar_h));
+}
+Plymouth.SetBootProgressFunction(progress);
+
+# keeps the disk unlock prompt visible on encrypted systems
+prompt = Sprite();
+fun password(text, bullets) {
+    s = text + " ";
+    for (i = 0; i < bullets; i++) s += "*";
+    prompt.SetImage(Image.Text(s, 1, 1, 1));
+    prompt.SetPosition(bar_x, bar_y + 30, 3);
+}
+Plymouth.SetDisplayPasswordFunction(password);
+fun normal() { prompt.SetImage(Image.Text("", 1, 1, 1)); }
+Plymouth.SetDisplayNormalFunction(normal);

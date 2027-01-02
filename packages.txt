@@ -51,6 +51,7 @@ thunar
 superfile
 
 # System services
+plymouth
 networkmanager
 networkmanager-openvpn
 nm-connection-editor

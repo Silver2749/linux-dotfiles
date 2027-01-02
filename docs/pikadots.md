@@ -117,8 +117,9 @@ are never offered, nor anything another installed package needs.
 
 ## Login screen and boot splash
 
-Both are opt-in, change files outside your home folder, and list exactly what they'll do before
-asking and using sudo. Run them again after changing the wallpaper; `--reset` undoes them.
+The login screen setup is opt-in; `install.sh` installs and updates the Goku boot splash. These
+commands change files outside your home folder, and list exactly what they'll do before asking
+and using sudo. Run them again after changing the wallpaper; `--reset` undoes them.
 
 - **`pikadots greeter`** (Plasma Login Manager only): copies the wallpaper to
   `/var/lib/pikadots/greeter`, writes `/etc/plasmalogin.conf.d/pikadots.conf` to show it, and
@@ -161,11 +162,13 @@ asking and using sudo. Run them again after changing the wallpaper; `--reset` un
 - **`pikadots greeter sync`** does that copy now.
 - **`pikadots greeter preview`** shows the greeter on your screen now, without changing anything;
   Esc closes it.
-- **`pikadots splash`**: installs a pikadots Plymouth script theme from `config/plymouth` (the
-  wallpaper's base color, the distro logo, an accent spinner and a password prompt for encrypted
-  disks) and switches to it with `sudo plymouth-set-default-theme -R`, which rebuilds the
-  initramfs. On Fedora it first installs `plymouth-plugin-script`, which Fedora doesn't ship by
-  default. The kernel command line needs `splash` (`rhgb` on Fedora). The previous theme is saved in
+- **`pikadots splash`** / **`pikadots splash goku`**: installs a Plymouth script theme from
+  `config/plymouth` and switches to it with `sudo plymouth-set-default-theme -R`, which rebuilds the
+  initramfs. With no argument it builds the pikadots theme (the wallpaper's base color, the distro
+  logo, an accent spinner and a password prompt for encrypted disks). `goku` installs the animated
+  Goku theme from `config/plymouth/goku`, which `install.sh` also installs and keeps up to date. On
+  Fedora it first installs `plymouth-plugin-script`, which Fedora doesn't ship by default. The
+  kernel command line needs `splash` (`rhgb` on Fedora). The previous theme is saved in
   `~/.local/state/pikadots/splash-previous` (and a copy inside the theme folder) for `--reset`.
 
 To go back, run `pikadots greeter --reset` or `pikadots splash --reset`:

@@ -64,7 +64,7 @@ monochrome ([below](#liquid-glass)), unless game mode is on.
 | Lock screen | Live; hyprlock, the fallback, on its next start |
 | cmatrix (`~/.local/bin/cmatrix`, a wrapper that sets its green to the accent) | Next launch |
 | Papirus folders (opt-in: Settings > Fonts & icons, [settings.md](settings.md#icons)) | Live (Dolphin on restart) |
-| Login screen and boot splash (opt-in: [`pikadots greeter` and `splash`](pikadots.md#login-screen-and-boot-splash)) | When you run the command again |
+| Login screen (opt-in: [`pikadots greeter`](pikadots.md#login-screen-and-boot-splash)) and boot splash (Goku via `install.sh`, or [`pikadots splash`](pikadots.md#login-screen-and-boot-splash)) | When you run the command again |
 | Mouse cursor | Not recolored; pick a theme in Settings > Appearance > Cursor |
 | Alacritty (optional: `~/.local/state/theme/alacritty.toml` is generated for you to import; pikadots doesn't set up Alacritty) | Next launch |
 

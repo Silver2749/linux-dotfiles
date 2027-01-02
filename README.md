@@ -47,7 +47,8 @@ edge of the screen, with the items you pick ([more](docs/desktop.md#the-bar)).
 ## Features
 
 - **Colors from the wallpaper**: the bar, terminal, Neovim, btop, cava, VS Code, Firefox, GTK and
-  Qt/KDE apps, lock screen and keyboard lights follow it (the login screen and boot splash on request). Bright wallpapers give a light theme, black and white ones a grey theme.
+  Qt/KDE apps, lock screen and keyboard lights follow it (the login screen on request; `install.sh`
+  installs the Goku boot splash). Bright wallpapers give a light theme, black and white ones a grey theme.
 - **Liquid glass**: the bar, panels, windows and terminal turn translucent together, with a rim of
   light and a slight refraction at the edges. Frosted by default, or Clear, Off or your own mix in
   Settings > Appearance > Glass ([more](docs/theming.md#liquid-glass)).

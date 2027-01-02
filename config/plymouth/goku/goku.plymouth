@@ -1,0 +1,10 @@
+[Plymouth Theme]
+Name=Goku
+Description=Running animation with progress bar
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/goku
+ScriptFile=/usr/share/plymouth/themes/goku/goku.script
+
+

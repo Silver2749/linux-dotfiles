@@ -777,6 +777,7 @@ setup_all() {
 	step "Services"
 	enable_services
 	greeter_refresh
+	goku_splash_refresh "$1"
 	setup_pywalfox
 	setup_zen
 	setup_thunderbird
@@ -829,9 +830,15 @@ cmd_uninstall() {
 		step "Pikadots greeter"
 		(greeter_remove)
 	fi
-	if [[ -d $splash_dir ]]; then
+	if [[ -d $splash_dir || -d $goku_dir ]]; then
 		step "Boot splash"
 		(cmd_splash --reset)
+		local theme_dir active_theme
+		active_theme=$(plymouth-set-default-theme 2>/dev/null || true)
+		for theme_dir in "$splash_dir" "$goku_dir"; do
+			[[ -d $theme_dir && ${theme_dir##*/} != "$active_theme" ]] || continue
+			sudo rm -rf "$theme_dir" || bad "couldn't remove $theme_dir"
+		done
 	fi
 	local keep_cli=
 	[[ -d $qs_greeter_share ]] && keep_cli=.local/bin/pikadots
@@ -1275,7 +1282,17 @@ check_greeter() {
 	if has plymouth-set-default-theme; then
 		local theme
 		theme=$(plymouth-set-default-theme 2>/dev/null)
-		[[ $theme == pikadots ]] && ok "boot splash: pikadots" || info "boot splash: ${theme:-none} (pikadots splash themes it)"
+		case $theme in
+		pikadots) ok "boot splash: pikadots" ;;
+		goku)
+			if goku_files_current; then
+				ok "boot splash: goku"
+			else
+				warn "boot splash: goku is outdated (pikadots repair updates it)"
+			fi
+			;;
+		*) info "boot splash: ${theme:-none} (pikadots splash themes it)" ;;
+		esac
 	fi
 }
 
@@ -1687,6 +1704,95 @@ plm_theme_apply() {
 }
 
 splash_dir=/usr/share/plymouth/themes/pikadots
+goku_src=$pkgdir/plymouth/goku
+goku_dir=/usr/share/plymouth/themes/goku
+goku_files=(goku.plymouth goku.script bar.png track.png run0.png run1.png run2.png run3.png run4.png run5.png run6.png run7.png)
+
+goku_files_current() {
+	local f
+	for f in "${goku_files[@]}"; do
+		cmp -s "$goku_src/$f" "$goku_dir/$f" || return 1
+	done
+}
+
+goku_splash_write() {
+	local current=$1 f need_plugin=0 plugins
+	for f in "${goku_files[@]}"; do
+		[[ -f $goku_src/$f ]] || { warn "missing $goku_src/$f"; return 1; }
+	done
+	plugins=$(plymouth --get-splash-plugin-path 2>/dev/null)
+	if [[ ! -f ${plugins:-/usr/lib/plymouth/}script.so ]]; then
+		if [[ $pm == dnf ]]; then
+			need_plugin=1
+		else
+			warn "plymouth's script plugin is missing"
+			return 1
+		fi
+	fi
+	if [[ -n $current && $current != goku ]]; then
+		mkdir -p "$state"
+		printf '%s\n' "$current" >"$state/splash-previous"
+	fi
+	if (( need_plugin )); then
+		sudo dnf install -y plymouth-plugin-script >/dev/null || return 1
+	fi
+	sudo install -d -m 755 "$goku_dir" || return 1
+	sudo install -m 644 "${goku_files[@]/#/$goku_src/}" "$goku_dir/" || return 1
+	if [[ -s $state/splash-previous ]]; then
+		sudo install -m 644 "$state/splash-previous" "$goku_dir/previous" || return 1
+	fi
+	sudo plymouth-set-default-theme -R goku || return 1
+}
+
+goku_splash_refresh() {
+	local mode=${1:-repair} current
+	has plymouth-set-default-theme || {
+		[[ $mode == install ]] && info "boot splash: plymouth isn't installed, skipped"
+		return 0
+	}
+	[[ -f $goku_src/goku.plymouth ]] || return 0
+	current=$(plymouth-set-default-theme 2>/dev/null || true)
+	if [[ $current == goku ]] && goku_files_current; then
+		ok "boot splash: goku"
+		return 0
+	fi
+	[[ $mode == install || $current == goku ]] || return 0
+	grep -qwE 'splash|rhgb' /proc/cmdline ||
+		warn "the kernel command line has no 'splash' (or 'rhgb'), so the Goku splash may not show"
+	info "installing the Goku boot splash"
+	if goku_splash_write "$current"; then
+		ok "boot splash: goku"
+	else
+		bad "couldn't install the Goku boot splash"
+	fi
+}
+
+cmd_splash_goku() {
+	printf '%spikadots splash goku%s\n' "$bold" "$reset"
+	has plymouth-set-default-theme || die "plymouth isn't installed"
+	local current
+	current=$(plymouth-set-default-theme)
+	if [[ $current == goku ]] && goku_files_current; then
+		ok "boot splash: goku is already up to date"
+		return 0
+	fi
+	local f
+	for f in "${goku_files[@]}"; do
+		[[ -f $goku_src/$f ]] || die "missing $goku_src/$f"
+	done
+	local plugins
+	plugins=$(plymouth --get-splash-plugin-path 2>/dev/null)
+	[[ -f ${plugins:-/usr/lib/plymouth/}script.so ]] || [[ $pm == dnf ]] ||
+		die "plymouth's script plugin is missing"
+	info "with sudo, this will:"
+	info "  install the Goku theme in $goku_dir"
+	info "  switch the boot splash from ${current:-none} to goku and rebuild the initramfs (takes a minute)"
+	[[ -z $current || $current == goku ]] || info "  remember $current, so pikadots splash --reset can bring it back"
+	grep -qwE 'splash|rhgb' /proc/cmdline || warn "the kernel command line has no 'splash' (or 'rhgb'), so the splash may not show"
+	confirm "Install the boot splash?" || exit 0
+	goku_splash_write "$current" || die "couldn't install the Goku boot splash"
+	ok "boot splash: goku (pikadots splash --reset brings back $(cat "$state/splash-previous" 2>/dev/null || echo the old one))"
+}
 
 rgb() { awk -v h="${1#\#}" 'BEGIN { printf "%.3f, %.3f, %.3f", strtonum("0x" substr(h, 1, 2)) / 255, strtonum("0x" substr(h, 3, 2)) / 255, strtonum("0x" substr(h, 5, 2)) / 255 }'; }
 
@@ -1702,23 +1808,45 @@ splash_logo() {
 }
 
 cmd_splash() {
+	if [[ ${1:-} == goku ]]; then
+		cmd_splash_goku
+		return
+	fi
+	if [[ -n ${1:-} && ${1:-} != --reset && ${1:-} != pikadots ]]; then
+		die "usage: pikadots splash [pikadots|goku|--reset]"
+	fi
 	printf '%spikadots splash%s\n' "$bold" "$reset"
 	has plymouth-set-default-theme || die "plymouth isn't installed"
-	local current previous palette=$HOME/.local/state/theme/quickshell.json
+	local current previous active= dir palette=$HOME/.local/state/theme/quickshell.json
 	current=$(plymouth-set-default-theme)
 	if [[ ${1:-} == --reset ]]; then
-		if [[ $current != pikadots && ! -d $splash_dir ]]; then
+		case $current in
+		pikadots | goku) active=$current ;;
+		*)
+			if [[ -d $splash_dir ]]; then
+				active=pikadots
+			elif [[ -d $goku_dir ]]; then
+				active=goku
+			fi
+			;;
+		esac
+		if [[ -z $active ]]; then
 			ok "the boot splash is already $current"
 			return
 		fi
-		previous=$(cat "$state/splash-previous" 2>/dev/null || cat "$splash_dir/previous" 2>/dev/null)
+		case $active in
+		pikadots) dir=$splash_dir ;;
+		goku) dir=$goku_dir ;;
+		esac
+		previous=$(cat "$state/splash-previous" 2>/dev/null || cat "$dir/previous" 2>/dev/null)
+		[[ $previous == "$active" ]] && previous=
 		info "with sudo, this will:"
 		if [[ -n $previous ]]; then
 			info "  switch the boot splash from $current back to $previous and rebuild the initramfs"
 		else
 			info "  no earlier splash was recorded, so switch to the distribution default and rebuild the initramfs"
 		fi
-		info "  remove $splash_dir"
+		info "  remove $dir"
 		confirm "Restore ${previous:-the default splash}?" || exit 0
 		if [[ -n $previous && -d /usr/share/plymouth/themes/$previous ]]; then
 			sudo plymouth-set-default-theme -R "$previous" || die "plymouth-set-default-theme failed"
@@ -1726,7 +1854,7 @@ cmd_splash() {
 			sudo plymouth-set-default-theme --reset --rebuild-initrd || die "plymouth-set-default-theme failed"
 			previous=$(plymouth-set-default-theme)
 		fi
-		sudo rm -rf "$splash_dir"
+		sudo rm -rf "$dir"
 		rm -f "$state/splash-previous"
 		ok "boot splash: $previous"
 		return
@@ -1851,8 +1979,10 @@ CachyOS or Fedora).
                         remove goes back to the previous login screen, preview shows it now
                         without changing anything, sync copies the wallpaper, colors and fonts
                         to it without sudo (done by itself a few seconds after a wallpaper change)
-  pikadots splash [--reset]   boot splash (Plymouth) with the distro logo and an accent spinner;
-                        shows what it changes, asks, then uses sudo; --reset restores the old one
+  pikadots splash [pikadots|goku|--reset]  boot splash (Plymouth): pikadots uses the distro
+                        logo and an accent spinner; goku installs the animated Goku theme (also
+                        installed by install.sh); both show what they change, ask, then use sudo;
+                        --reset restores the old one
   pikadots keybinds [status|reset]  status says whether keybinds.lua differs from the repo's
                         committed one; reset restores it (your edited copy is backed up) and
                         clears the shortcuts changed in Settings > Keybindings
